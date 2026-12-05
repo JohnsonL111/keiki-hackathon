@@ -110,12 +110,17 @@ export function verifyCallSig(callId: string, sig: string) {
   return want.length === got.length && timingSafeEqual(want, got);
 }
 
+/** Where Twilio fetches a call's TwiML. Signed so nobody else can open a call's voice socket. */
+export const callTwimlUrl = (callId: string) =>
+  `${config.publicUrl}/twilio/voice?callId=${callId}&sig=${signCallId(callId)}`;
+
 export function relayTwiml(callId: string, greeting: string, voice: string) {
   const wsUrl = `${config.publicUrl.replace(/^http/, "ws")}/voice/relay?callId=${callId}&sig=${signCallId(callId)}`;
   return (
     `<?xml version="1.0" encoding="UTF-8"?><Response><Connect>` +
     `<ConversationRelay url="${escapeXml(wsUrl)}" welcomeGreeting="${escapeXml(greeting)}" ` +
-    `welcomeGreetingInterruptible="any" voice="${escapeXml(voice)}" interruptible="any" />` +
+    // The persona voices are Google voices (en-US-Journey-*), so name the provider explicitly.
+    `welcomeGreetingInterruptible="any" ttsProvider="Google" voice="${escapeXml(voice)}" interruptible="any" />` +
     `</Connect></Response>`
   );
 }
@@ -135,13 +140,14 @@ export async function placeCall(opts: {
     return { sid: null, mock: true };
   }
   if (!opts.to) throw new DeliveryError("Add your phone number in Settings so personas can call you.", false);
+  // Twilio fetches the call's TwiML from us (Url) instead of receiving it inline:
+  // trial accounts reject inline Twiml and a custom Timeout.
   const json = await twilioPost("Calls.json", {
     To: opts.to,
     From: opts.from || config.twilio.fromNumber,
-    Twiml: relayTwiml(opts.callId, opts.greeting, opts.voice),
+    Url: callTwimlUrl(opts.callId),
     StatusCallback: `${config.publicUrl}/twilio/status?callId=${opts.callId}`,
     StatusCallbackEvent: "completed",
-    Timeout: "30",
   });
   logDelivery(opts.interventionId ?? null, opts.personaId, "twilio-call", "sent", `sid=${json.sid}`);
   return { sid: json.sid ?? null, mock: false };

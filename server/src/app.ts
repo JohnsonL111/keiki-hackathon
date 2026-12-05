@@ -14,7 +14,8 @@ import { TriggerInputSchema, generateExitTexts, listTriggers, replaceTriggers } 
 import { addContact, deleteContact, listContacts, verifyContact } from "./trusted.ts";
 import { getOrCreateUser, updateUser } from "./users.ts";
 import { personaVCard } from "./vcard.ts";
-import { verifyTwilioSignature } from "./delivery.ts";
+import { relayTwiml, verifyCallSig, verifyTwilioSignature } from "./delivery.ts";
+import { callGreeting } from "./voice.ts";
 
 const safeEq = (a: string, b: string) => {
   const x = Buffer.from(a);
@@ -198,6 +199,21 @@ export function createApp() {
   app.route("/internal", internal);
 
   // ================= Twilio callbacks =================
+  /** Twilio fetches this when the user picks up: connect the call to the persona's voice bridge. */
+  app.post("/twilio/voice", async (c) => {
+    const form = Object.fromEntries(Object.entries(await c.req.parseBody()).map(([k, v]) => [k, String(v)]));
+    const url = `${config.publicUrl}${new URL(c.req.url).pathname}${new URL(c.req.url).search}`;
+    if (!verifyTwilioSignature(url, form, c.req.header("x-twilio-signature") ?? "")) return c.text("bad signature", 403);
+    const callId = c.req.query("callId") ?? "";
+    if (!verifyCallSig(callId, c.req.query("sig") ?? "")) return c.text("bad call", 403);
+    const call = get<{ persona_id: string; intervention_id: string | null }>("SELECT persona_id, intervention_id FROM calls WHERE id = ?", callId);
+    const persona = call ? getPersona(call.persona_id) : undefined;
+    if (!call || !persona) return c.text("unknown call", 404);
+    const iv = call.intervention_id ? getIntervention(call.intervention_id) : undefined;
+    const greeting = callGreeting(persona, iv ?? { kind: "call", purpose: "other" });
+    return c.body(relayTwiml(callId, greeting, persona.voiceStyle.voice), 200, { "content-type": "text/xml" });
+  });
+
   app.post("/twilio/status", async (c) => {
     const form = Object.fromEntries(Object.entries(await c.req.parseBody()).map(([k, v]) => [k, String(v)]));
     const url = `${config.publicUrl}${new URL(c.req.url).pathname}${new URL(c.req.url).search}`;

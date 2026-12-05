@@ -7,7 +7,18 @@ import { backend, callerFrom } from "../lib/backend";
  * (idempotent per turn id), so a trigger works even if the model misreads it.
  */
 export default defineDynamic(async (ctx) => {
-  const turnId = ctx.turn?.id ?? null;
+  // eve turn ids ("turn_0", "turn_1", ...) repeat across sessions, so scope them to the session.
+  const turnId = ctx.turn?.id ? `${ctx.session.id}:${ctx.turn.id}` : null;
+  // TEMP: confirm which Keiki identity reaches eve (no secrets: attribute names only).
+  const cur = ctx.session.auth.current;
+  console.log("[keiki-debug]", JSON.stringify({
+    session: ctx.session.id,
+    authenticator: cur?.authenticator ?? null,
+    principalId: cur?.principalId ?? null,
+    keikiAgentId: cur?.attributes?.keikiAgentId ?? null,
+    attributeKeys: cur ? Object.keys(cur.attributes ?? {}) : [],
+    channel: ctx.channel?.kind ?? null,
+  }));
   const text = (ctx.turn?.input ?? [])
     .map((part) => (part && typeof part === "object" && "text" in part && typeof part.text === "string" ? part.text : ""))
     .join("\n");
