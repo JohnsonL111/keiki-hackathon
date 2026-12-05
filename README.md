@@ -1,8 +1,44 @@
-# Backup: your personal AI backup network
+# Alibi
 
-AI contacts that live in your phone's Messages and Phone apps. **Finn** (the roommate) gets you out of a bad date. **Rebecca** (the best friend) calls while you walk home and checks you got in. **Jordan** (the coworker) sends a professional-looking interruption to pull you out of a networking event.
+**Sometimes all you need is someone to text, someone to call, or a reason to leave.**
+
+Alibi gives you a ready-made circle of AI companions who live in your phone's real Messages and Phone apps — not another app you have to open. Text them like you'd text a friend. They text and call back from real numbers, in a voice and personality you've set up ahead of time, and they can proactively follow up, reschedule, or check in without you lifting a finger.
 
 > Your backup plan should be a contact, not another app.
+
+## Overview
+
+Being on an uncomfortable date, stuck in a conversation at a networking event, or walking home alone at night are moments where a friend's text or call would help — but friends aren't always free, and asking them to coordinate an excuse or a check-in call takes planning you don't have time for in the moment.
+
+Alibi solves this with three prebuilt AI contacts, each with a distinct personality, relationship, and purpose. You message them exactly the way you'd message a real contact — no commands, no special syntax — and they understand what you need, then act on it: scheduling a text or a call to the second, holding a consistent cover story across both, and checking in on you until you're safe.
+
+The web app is intentionally lightweight. It isn't where the conversation happens — it's where you set up your phone number and time zone, and where you can see and adjust what's about to happen. Everything else happens in the messaging and calling apps you already use every day.
+
+## Your people
+
+| | Persona | Relationship | What they're for |
+|---|---|---|---|
+| 🔑 | **Finn** | Roommate | Casual, humorous, conveniently forgetful. Gives you a believable, natural reason to leave a bad date, an awkward hangout, or a party that's run too long. |
+| 🌷 | **Rebecca** | Best friend | Warm and caring. Calls while you walk home, keeps you company, and checks that you made it in safely. |
+| 💼 | **Jordan** | Coworker | Professional and polite. Sends work-appropriate interruptions to pull you out of a networking event or a meeting that needs to end. |
+
+## Use cases
+
+- **Get me out.** Text "need an out in 3 mins" — a quick acknowledgment arrives, then a believable follow-up (a lockout, a forgotten charger, a work question) you can visibly react to.
+- **Walk me home.** "Call me in 5, walking home alone" schedules a call to the minute, followed by an arrival check-in until you confirm you're safe.
+- **Change plans in plain language.** "Push it back an hour," "text instead of calling," "actually, cancel that" — no fixed commands required.
+- **Secret code words.** Texting a set phrase (like 🍋) fires an exit instantly, with no AI interpretation needed and no risk of being misread by a scheduled model call.
+- **Calls that know the texts.** When Finn calls, he already knows what he texted you minutes earlier, so the story holds up without you having to repeat anything.
+- **Memory.** Tell a persona something once — "never use work excuses" — and it's remembered for every future conversation.
+- **Contact cards.** Download a vCard for each persona so they show up in your phone by name and photo, not as an unknown number.
+
+## Why it's worth using
+
+- **Native, not another app.** The experience lives entirely in iMessage/SMS and real phone calls — nothing to open, nothing that looks out of place on a lock screen.
+- **Discreet.** You can ask for help without visibly launching a "safety" or "fake call" app in front of the people you're trying to get away from.
+- **Proactive, not just reactive.** These agents schedule, follow up, and adapt on their own — a canned fake-call app can't reschedule itself or remember what it already told you.
+- **Everyday, not just emergency.** Alibi is built for ordinary social discomfort as much as safety — awkward dates, long events, bad hangouts — not only worst-case scenarios.
+- **Safety by design, enforced outside the model.** Exit texts never reveal the real plan on a visible lock screen. Personas never invent medical emergencies. Trusted contacts are only ever alerted with explicit setup and a confirmed code, and are told plainly that this isn't emergency services. These rules are enforced in the backend, not left to the model's judgment.
 
 ## How it fits together
 
