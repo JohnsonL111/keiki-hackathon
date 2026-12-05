@@ -1,6 +1,6 @@
 # Backup: your personal AI backup network
 
-AI contacts that live in your phone's Messages and Phone apps. **Finn** (the roommate) gets you out of a bad date. **Rebecca** (the best friend) calls while you walk home and checks you got in.
+AI contacts that live in your phone's Messages and Phone apps. **Finn** (the roommate) gets you out of a bad date. **Rebecca** (the best friend) calls while you walk home and checks you got in. **Jordan** (the coworker) sends a professional-looking interruption to pull you out of a networking event.
 
 > Your backup plan should be a contact, not another app.
 
