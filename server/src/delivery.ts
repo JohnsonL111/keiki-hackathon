@@ -27,28 +27,39 @@ export function logDelivery(
 
 /**
  * Send a proactive text through Keiki's developer "notice" endpoint. Keiki only
- * delivers to a phone that already has a conversation with this agent, so the
- * user must text each persona once first (onboarding step 8).
- * Keiki also caps unanswered sends at 3 before the recipient replies.
+ * Uses the developer messaging API, which sends the text exactly as written
+ * into an existing Keiki conversation. (The agent "notice" endpoint is not
+ * used: Keiki hands a notice to the agent to reword, never verbatim.)
+ * The user must text each persona once first so a conversation exists.
+ * iMessage sends follow the line's recipient-reply and volume rules.
  */
 export async function sendKeikiText(opts: {
   keikiAgentId: string | null;
-  phone: string;
+  /** Keiki conversation id, recorded when the user last texted this persona. */
+  conversationId: string | null;
   text: string;
+  /** Stable per scheduled message, so a retry never sends twice. */
+  idempotencyKey: string;
   interventionId?: string;
   personaId: string;
 }): Promise<{ mock: boolean }> {
   if (!keikiEnabled() || !opts.keikiAgentId) {
-    console.log(`[mock text] persona=${opts.personaId} -> ${opts.phone || "(no phone)"}: ${opts.text}`);
+    console.log(`[mock text] persona=${opts.personaId} conversation=${opts.conversationId ?? "(none)"}: ${opts.text}`);
     logDelivery(opts.interventionId ?? null, opts.personaId, "mock", "mock", opts.text);
     return { mock: true };
   }
-  if (!opts.phone) throw new DeliveryError("Add your phone number in Settings so personas can text you.", false);
+  if (!opts.conversationId) {
+    throw new DeliveryError("Text this contact once from your phone first, so they have a conversation to reply in.", false);
+  }
 
-  const res = await fetch(`${config.keiki.url}/api/v1/developer/agents/${encodeURIComponent(opts.keikiAgentId)}/notice`, {
+  const res = await fetch(`${config.keiki.url}/api/v1/developer/messaging/messages`, {
     method: "POST",
-    headers: { authorization: `Bearer ${config.keiki.apiKey}`, "content-type": "application/json" },
-    body: JSON.stringify({ text: opts.text, phone: opts.phone }),
+    headers: {
+      authorization: `Bearer ${config.keiki.apiKey}`,
+      "content-type": "application/json",
+      "idempotency-key": opts.idempotencyKey,
+    },
+    body: JSON.stringify({ target: { conversationId: opts.conversationId }, text: opts.text, format: "plain" }),
     signal: AbortSignal.timeout(15_000),
   }).catch((err: Error) => {
     throw new DeliveryError(`Keiki unreachable: ${err.message}`, true);

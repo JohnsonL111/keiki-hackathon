@@ -80,7 +80,7 @@ export async function generateExitTexts(p: Persona, opts: { urgent: boolean; hin
     renderEvents(recentEvents(p.id, 12), p.name),
   ].join("\n");
   const ask =
-    `Write the ${p.textingStyle.doubleTexting ? "2 or 3" : "1 or 2"} texts you'd send right now that give the user a natural, ` +
+    `Write the ${p.textingStyle.doubleTexting ? "2" : "1 or 2"} texts you'd send right now that give the user a natural, ` +
     `${opts.urgent ? "time-sensitive but not alarming" : "low-key"} reason to leave where they are. ` +
     (opts.hint ? `Angle: ${opts.hint}. ` : "") +
     "No medical emergencies, accidents, or anything frightening. Never mention leaving, exits, plans, or that this was requested. " +
@@ -88,11 +88,12 @@ export async function generateExitTexts(p: Persona, opts: { urgent: boolean; hin
   try {
     const out = await complete(prompt, ask, { maxTokens: 300, timeoutMs: 8000 });
     const lines = out?.split("\n").map((l) => l.replace(/^[-*\d.)\s]+/, "").trim()).filter(Boolean) ?? [];
-    if (lines.length) return lines.slice(0, 3);
+    // The line allows 3 sends before the user replies; the acknowledgment uses one.
+    if (lines.length) return lines.slice(0, 2);
   } catch (err) {
     console.warn("[triggers] text generation failed, using template:", (err as Error).message);
   }
-  return fallbackExitTexts(p, opts.urgent);
+  return fallbackExitTexts(p, opts.urgent).slice(0, 2);
 }
 
 /** Run a matched trigger. Deterministic: the backend, not the model, decides what happens. */

@@ -20,6 +20,17 @@ export function lastUserActivity(personaId: string): number | null {
   return r?.t ?? null;
 }
 
+/** The Keiki conversation the user most recently texted this persona in. */
+export function keikiConversationFor(personaId: string): string | null {
+  const r = get<{ keiki_conversation_id: string }>(
+    `SELECT keiki_conversation_id FROM conversations
+     WHERE persona_id = ? AND keiki_conversation_id != '__direct__'
+     ORDER BY last_user_activity_at DESC LIMIT 1`,
+    personaId,
+  );
+  return r?.keiki_conversation_id ?? null;
+}
+
 export function markUserActivity(personaId: string, userId: string) {
   // Voice calls and dashboard actions count as activity too.
   touchConversation(personaId, userId, "__direct__", true);

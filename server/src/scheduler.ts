@@ -2,7 +2,7 @@ import { config } from "./config.ts";
 import { id, now, run } from "./db.ts";
 import { DeliveryError, placeCall, sendKeikiText, sendSystemSms } from "./delivery.ts";
 import { recordEvent, purgeExpiredEvents } from "./events.ts";
-import { lastUserActivity } from "./conversations.ts";
+import { keikiConversationFor, lastUserActivity } from "./conversations.ts";
 import {
   claim, dueInterventions, finish, recoverStuck, retryLater, type Intervention,
 } from "./interventions.ts";
@@ -37,7 +37,8 @@ export async function execute(iv: Intervention): Promise<"done" | "skipped" | "c
     case "text":
     case "checkin_text": {
       await sendKeikiText({
-        keikiAgentId: persona.keikiAgentId, phone: user.phone, text: iv.body, interventionId: iv.id, personaId: persona.id,
+        keikiAgentId: persona.keikiAgentId, conversationId: keikiConversationFor(persona.id),
+        text: iv.body, idempotencyKey: `iv:${iv.id}`, interventionId: iv.id, personaId: persona.id,
       });
       recordEvent(persona.id, "text", "out", iv.body, `iv:${iv.id}`);
       return "done";
@@ -73,7 +74,8 @@ export async function execute(iv: Intervention): Promise<"done" | "skipped" | "c
       recordEvent(persona.id, "system", "out", `Alerted trusted contact ${contact.name} after missed check-ins.`, `iv:${iv.id}`);
       // Tell the user too, so it's never a surprise.
       await sendKeikiText({
-        keikiAgentId: persona.keikiAgentId, phone: user.phone, personaId: persona.id,
+        keikiAgentId: persona.keikiAgentId, conversationId: keikiConversationFor(persona.id), personaId: persona.id,
+        idempotencyKey: `iv:${iv.id}:tell-user`,
         text: `I didn't hear back so I let ${contact.name} know like we planned. Text me when you can.`,
       }).catch(() => undefined);
       return "done";
